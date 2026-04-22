@@ -1,0 +1,909 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BBQ Workshop Booking App</title>
+  <style>
+    :root {
+      --bg: #09090b;
+      --panel: rgba(255,255,255,0.08);
+      --panel-dark: rgba(0,0,0,0.28);
+      --border: rgba(255,255,255,0.12);
+      --text: #ffffff;
+      --muted: #d4d4d8;
+      --soft: #a1a1aa;
+      --accent: #f59e0b;
+      --accent-strong: #fbbf24;
+      --success: #34d399;
+      --danger: #ef4444;
+      --shadow: 0 20px 50px rgba(0,0,0,0.35);
+      --radius-xl: 28px;
+      --radius-lg: 22px;
+      --radius-md: 16px;
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+    }
+
+    .app {
+      min-height: 100vh;
+      background-image:
+        linear-gradient(rgba(10,10,10,0.56), rgba(10,10,10,0.88)),
+        url('https://images.unsplash.com/photo-1555939594-58d7cb561ad1?auto=format&fit=crop&w=1800&q=80');
+      background-size: cover;
+      background-position: center;
+      position: relative;
+    }
+
+    .overlay {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(to bottom, rgba(0,0,0,0.25), rgba(0,0,0,0.35), #09090b);
+    }
+
+    .container {
+      position: relative;
+      z-index: 1;
+      width: min(1280px, calc(100% - 32px));
+      margin: 0 auto;
+    }
+
+    header {
+      position: relative;
+      z-index: 1;
+      border-bottom: 1px solid rgba(255,255,255,0.1);
+      background: rgba(0,0,0,0.25);
+      backdrop-filter: blur(10px);
+    }
+
+    .header-inner {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      padding: 22px 0;
+    }
+
+    .eyebrow {
+      margin: 0 0 8px;
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.35em;
+      color: #fcd34d;
+    }
+
+    h1, h2, h3, h4, p { margin: 0; }
+    h1 { font-size: clamp(28px, 3vw, 42px); }
+    h2 {
+      font-size: clamp(42px, 7vw, 88px);
+      line-height: 1.02;
+      font-weight: 900;
+      max-width: 860px;
+    }
+
+    .accent { color: var(--accent); }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      padding: 10px 16px;
+      border-radius: 999px;
+      border: 1px solid rgba(252, 211, 77, 0.3);
+      background: rgba(252, 211, 77, 0.08);
+      color: #fde68a;
+      font-size: 14px;
+    }
+
+    .hero {
+      padding: 40px 0 24px;
+      display: grid;
+      gap: 32px;
+      grid-template-columns: 1.2fr 0.8fr;
+      align-items: end;
+    }
+
+    .hero-copy p.lead {
+      margin-top: 20px;
+      max-width: 760px;
+      font-size: clamp(18px, 2vw, 24px);
+      line-height: 1.5;
+      color: #e4e4e7;
+    }
+
+    .card {
+      border-radius: 32px;
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(12px);
+    }
+
+    .card.glass { background: rgba(255,255,255,0.08); }
+    .card.dark { background: rgba(0,0,0,0.34); }
+    .card.amber { background: rgba(245, 158, 11, 0.12); border-color: rgba(245, 158, 11, 0.22); }
+    .card.green { background: rgba(52, 211, 153, 0.12); border-color: rgba(52, 211, 153, 0.22); }
+
+    .card-body { padding: 24px; }
+    .section-grid {
+      display: grid;
+      gap: 32px;
+      grid-template-columns: 1.15fr 0.85fr;
+      padding: 0 0 56px;
+    }
+
+    .step-list { display: grid; gap: 12px; margin-top: 20px; }
+    .step-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 14px 16px;
+      border-radius: 18px;
+      border: 1px solid var(--border);
+      background: rgba(255,255,255,0.04);
+    }
+    .step-item.active {
+      border-color: rgba(252,211,77,0.45);
+      background: rgba(245, 158, 11, 0.12);
+    }
+    .step-item.done .step-circle {
+      background: var(--accent-strong);
+      color: #000;
+    }
+    .step-item.active .step-circle {
+      background: #fff;
+      color: #000;
+    }
+    .step-circle {
+      width: 36px;
+      height: 36px;
+      border-radius: 999px;
+      display: grid;
+      place-items: center;
+      background: rgba(255,255,255,0.1);
+      font-weight: 700;
+    }
+
+    .content-panel {
+      animation: fadeIn 0.25s ease;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(16px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .section-title {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 24px;
+    }
+
+    .section-title .icon {
+      width: 28px;
+      height: 28px;
+      display: grid;
+      place-items: center;
+      color: var(--accent);
+      font-size: 24px;
+    }
+
+    .section-title h3 {
+      font-size: clamp(28px, 3vw, 46px);
+      font-weight: 900;
+    }
+
+    .workshop-list, .date-list, .stack { display: grid; gap: 18px; }
+
+    .select-card {
+      width: 100%;
+      text-align: left;
+      border-radius: 28px;
+      border: 1px solid var(--border);
+      background: var(--panel-dark);
+      color: var(--text);
+      padding: 20px;
+      cursor: pointer;
+      transition: 0.2s ease;
+    }
+
+    .select-card:hover { background: rgba(255,255,255,0.08); }
+    .select-card.active {
+      border-color: rgba(252,211,77,0.45);
+      background: rgba(245, 158, 11, 0.12);
+    }
+
+    .workshop-head {
+      display: flex;
+      justify-content: space-between;
+      gap: 18px;
+      flex-wrap: wrap;
+    }
+
+    .badge {
+      display: inline-flex;
+      border-radius: 999px;
+      padding: 7px 12px;
+      background: rgba(0,0,0,0.28);
+      color: #fde68a;
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.18em;
+      margin-bottom: 12px;
+    }
+
+    .price-box {
+      min-width: 130px;
+      border-radius: 18px;
+      background: var(--accent-strong);
+      color: #000;
+      text-align: center;
+      padding: 14px;
+      font-weight: 800;
+    }
+
+    .chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 14px;
+    }
+
+    .chip {
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: rgba(255,255,255,0.08);
+      padding: 8px 12px;
+      font-size: 14px;
+      color: #f4f4f5;
+    }
+
+    .two-col {
+      display: grid;
+      gap: 24px;
+      grid-template-columns: 1fr 1fr;
+    }
+
+    label {
+      display: block;
+      margin-bottom: 10px;
+      font-size: 14px;
+      color: #e4e4e7;
+    }
+
+    input, textarea {
+      width: 100%;
+      border-radius: 18px;
+      border: 1px solid rgba(255,255,255,0.1);
+      background: rgba(0,0,0,0.25);
+      color: #fff;
+      padding: 14px 16px;
+      outline: none;
+      font: inherit;
+    }
+
+    textarea {
+      min-height: 120px;
+      resize: vertical;
+    }
+
+    input::placeholder, textarea::placeholder { color: #71717a; }
+
+    .participants-box {
+      border-radius: 28px;
+      border: 1px solid var(--border);
+      background: var(--panel-dark);
+      padding: 20px;
+    }
+
+    .counter {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .counter-value {
+      text-align: center;
+    }
+
+    .counter-value strong {
+      display: block;
+      font-size: 56px;
+      line-height: 1;
+      color: var(--accent);
+    }
+
+    .info-grid {
+      display: grid;
+      gap: 14px;
+      grid-template-columns: 1fr 1fr;
+      margin-top: 18px;
+      color: #e4e4e7;
+    }
+
+    .info-item {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+    }
+
+    .coupon-row {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .actions {
+      margin-top: 28px;
+      padding-top: 24px;
+      border-top: 1px solid rgba(255,255,255,0.1);
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    button {
+      border: 0;
+      cursor: pointer;
+      font: inherit;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      min-height: 48px;
+      padding: 0 18px;
+      border-radius: 18px;
+      transition: 0.2s ease;
+      font-weight: 700;
+    }
+
+    .btn:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: #000;
+    }
+    .btn-primary:hover:not(:disabled) { background: var(--accent-strong); }
+
+    .btn-secondary {
+      background: rgba(255,255,255,0.12);
+      color: #fff;
+    }
+    .btn-secondary:hover:not(:disabled) { background: rgba(255,255,255,0.18); }
+
+    .btn-outline {
+      background: transparent;
+      color: #fff;
+      border: 1px solid rgba(255,255,255,0.2);
+    }
+    .btn-outline:hover:not(:disabled) { background: rgba(255,255,255,0.08); }
+
+    .summary-list { margin-top: 20px; }
+    .summary-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 0 0 14px;
+      margin: 0 0 14px;
+      border-bottom: 1px solid rgba(255,255,255,0.1);
+      color: #e4e4e7;
+      font-size: 14px;
+    }
+    .summary-row.total {
+      border-bottom: 0;
+      padding-bottom: 0;
+      margin-bottom: 0;
+      font-size: 22px;
+      font-weight: 900;
+      color: #fff;
+    }
+    .summary-row.total span:last-child { color: var(--accent); }
+
+    .small-title {
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.25em;
+      color: #fcd34d;
+    }
+
+    .muted { color: var(--soft); }
+    .helper { margin-top: 8px; font-size: 13px; color: var(--soft); }
+    .hidden { display: none !important; }
+
+    .checkouts {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-top: 18px;
+    }
+
+    .note-box {
+      margin-top: 18px;
+      border-radius: 18px;
+      background: rgba(0,0,0,0.25);
+      padding: 14px;
+      color: #e4e4e7;
+      font-size: 14px;
+    }
+
+    .todo-list { display: grid; gap: 12px; margin-top: 20px; }
+    .todo-item {
+      background: rgba(0,0,0,0.25);
+      border-radius: 18px;
+      padding: 14px;
+      color: #f4f4f5;
+      font-size: 14px;
+    }
+
+    @media (max-width: 980px) {
+      .hero, .section-grid, .two-col { grid-template-columns: 1fr; }
+      .info-grid { grid-template-columns: 1fr; }
+      .header-inner { align-items: flex-start; flex-direction: column; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <div class="overlay"></div>
+
+    <header>
+      <div class="container header-inner">
+        <div>
+          <p class="eyebrow">Backyard BBQ Academy</p>
+          <h1>BBQ Workshop Booking App</h1>
+        </div>
+        <div class="pill">Mollie checkout ready</div>
+      </div>
+    </header>
+
+    <main class="container">
+      <section class="hero">
+        <div class="hero-copy">
+          <div class="pill">Verkoop jouw workshops online met boeking + betaling</div>
+          <h2 style="margin-top:18px;">Van eerste klik tot <span class="accent">Mollie checkout</span>.</h2>
+          <p class="lead">
+            Een complete flow voor jouw drie BBQ-workshops: kiezen, datum selecteren, tickets boeken,
+            klantgegevens invullen en veilig afrekenen via Mollie.
+          </p>
+        </div>
+
+        <div class="card dark">
+          <div class="card-body">
+            <p class="small-title">Stappen in de flow</p>
+            <div class="step-list" id="stepList"></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="section-grid">
+        <div class="content-panel card glass">
+          <div class="card-body">
+            <div id="stepContent"></div>
+            <div class="actions">
+              <button class="btn btn-outline" id="prevBtn">Vorige stap</button>
+              <button class="btn btn-primary" id="nextBtn">Verder →</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="stack">
+          <div class="card dark">
+            <div class="card-body">
+              <p class="small-title">Besteloverzicht</p>
+              <h3 id="summaryWorkshop" style="margin-top:12px; font-size:30px; font-weight:900;"></h3>
+              <div class="summary-list" id="summaryList"></div>
+            </div>
+          </div>
+
+          <div class="card amber">
+            <div class="card-body">
+              <p class="small-title">Mollie integratie</p>
+              <h3 style="margin-top:12px; font-size:30px; font-weight:900;">Wat nog nodig is voor live betalingen</h3>
+              <div class="todo-list">
+                <div class="todo-item">1. Mollie account en API key koppelen</div>
+                <div class="todo-item">2. Backend endpoint maken voor payment creation</div>
+                <div class="todo-item">3. Redirect URL’s instellen voor succes en annulering</div>
+                <div class="todo-item">4. Webhook toevoegen voor betaalbevestiging</div>
+                <div class="todo-item">5. Automatische e-mail en administratie koppelen</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    const workshops = [
+      {
+        id: "ofyr",
+        title: "Vlammen op de OFYR",
+        price: 129,
+        duration: "3 uur",
+        location: "Backyard BBQ Garden",
+        description: "Leer koken op live fire met de OFYR: directe hitte, timing, rookaroma en spectaculair presenteren.",
+        highlights: ["Live fire technieken", "Groente, vis en vlees", "Werken met temperatuurzones"],
+        badge: "Meest populair"
+      },
+      {
+        id: "smoking-bastards",
+        title: "Smoking Bastards",
+        price: 149,
+        duration: "4 uur",
+        location: "Backyard BBQ Garden",
+        description: "Alles over rookhout, rubs, bark en juicy resultaten. Van voorbereiding tot diepe smaaklagen.",
+        highlights: ["Rookhout kiezen", "Rubs & injecties", "Bark en sappigheid"],
+        badge: "Bold flavors"
+      },
+      {
+        id: "low-slow",
+        title: "Low en Slow",
+        price: 159,
+        duration: "5 uur",
+        location: "Backyard BBQ Garden",
+        description: "Beheers de kunst van langzaam garen: temperatuurbeheersing, planning, rusten en perfecte garing.",
+        highlights: ["Pulled pork & brisket basics", "Fire management", "Mals en vol van smaak"],
+        badge: "Pitmaster skills"
+      }
+    ];
+
+    const availableDates = [
+      "Vrijdag 17 mei 2026",
+      "Zaterdag 25 mei 2026",
+      "Vrijdag 7 juni 2026",
+      "Zaterdag 21 juni 2026"
+    ];
+
+    const steps = ["Workshop", "Datum & tickets", "Gegevens", "Overzicht", "Betalen"];
+
+    const state = {
+      selectedWorkshopId: "ofyr",
+      selectedDate: availableDates[0],
+      participants: 2,
+      currentStep: 1,
+      coupon: "",
+      isSubmitting: false,
+      paymentStarted: false,
+      formData: {
+        name: "",
+        email: "",
+        phone: "",
+        notes: ""
+      }
+    };
+
+    const stepList = document.getElementById("stepList");
+    const stepContent = document.getElementById("stepContent");
+    const summaryWorkshop = document.getElementById("summaryWorkshop");
+    const summaryList = document.getElementById("summaryList");
+    const prevBtn = document.getElementById("prevBtn");
+    const nextBtn = document.getElementById("nextBtn");
+
+    function euro(amount) {
+      return new Intl.NumberFormat("nl-BE", { style: "currency", currency: "EUR" }).format(amount);
+    }
+
+    function selectedWorkshop() {
+      return workshops.find(w => w.id === state.selectedWorkshopId) || workshops[0];
+    }
+
+    function subtotal() {
+      return selectedWorkshop().price * state.participants;
+    }
+
+    function discount() {
+      return state.coupon.trim().toUpperCase() === "SMOKE10" ? Math.round(subtotal() * 0.1) : 0;
+    }
+
+    function serviceFee() {
+      return 1.95;
+    }
+
+    function total() {
+      return Math.max(0, subtotal() - discount() + serviceFee());
+    }
+
+    function canContinueFromStep() {
+      if (state.currentStep === 1) return !!selectedWorkshop();
+      if (state.currentStep === 2) return !!state.selectedDate && state.participants > 0;
+      if (state.currentStep === 3) return state.formData.name && state.formData.email && state.formData.phone;
+      return true;
+    }
+
+    function renderSteps() {
+      stepList.innerHTML = steps.map((step, index) => {
+        const number = index + 1;
+        const active = state.currentStep === number;
+        const done = state.currentStep > number;
+        return `
+          <div class="step-item ${active ? 'active' : ''} ${done ? 'done' : ''}">
+            <div class="step-circle">${done ? '✓' : number}</div>
+            <span>${step}</span>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function renderSummary() {
+      const workshop = selectedWorkshop();
+      summaryWorkshop.textContent = workshop.title;
+      summaryList.innerHTML = `
+        <div class="summary-row"><span>Workshopprijs</span><span>${euro(workshop.price)}</span></div>
+        <div class="summary-row"><span>Aantal deelnemers</span><span>${state.participants}</span></div>
+        <div class="summary-row"><span>Subtotaal</span><span>${euro(subtotal())}</span></div>
+        <div class="summary-row"><span>Korting</span><span>- ${euro(discount())}</span></div>
+        <div class="summary-row"><span>Servicekost</span><span>${euro(serviceFee())}</span></div>
+        <div class="summary-row total"><span>Totaal</span><span>${euro(total())}</span></div>
+      `;
+    }
+
+    function bindCommonEvents() {
+      document.querySelectorAll("[data-workshop]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          state.selectedWorkshopId = btn.dataset.workshop;
+          render();
+        });
+      });
+
+      document.querySelectorAll("[data-date]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          state.selectedDate = btn.dataset.date;
+          render();
+        });
+      });
+
+      const decBtn = document.getElementById("decParticipants");
+      const incBtn = document.getElementById("incParticipants");
+      if (decBtn) decBtn.addEventListener("click", () => {
+        state.participants = Math.max(1, state.participants - 1);
+        render();
+      });
+      if (incBtn) incBtn.addEventListener("click", () => {
+        state.participants += 1;
+        render();
+      });
+
+      ["name", "phone", "email", "notes"].forEach(field => {
+        const el = document.getElementById(field);
+        if (el) {
+          el.addEventListener("input", (e) => {
+            state.formData[field] = e.target.value;
+            updateButtons();
+            if (field !== "notes") renderSummary();
+          });
+        }
+      });
+
+      const couponInput = document.getElementById("coupon");
+      if (couponInput) {
+        couponInput.addEventListener("input", (e) => {
+          state.coupon = e.target.value;
+          renderSummary();
+        });
+      }
+
+      const applyCouponBtn = document.getElementById("applyCouponBtn");
+      if (applyCouponBtn) {
+        applyCouponBtn.addEventListener("click", () => render());
+      }
+
+      const payBtn = document.getElementById("payBtn");
+      if (payBtn) {
+        payBtn.addEventListener("click", async () => {
+          state.isSubmitting = true;
+          render();
+          await new Promise(resolve => setTimeout(resolve, 1200));
+          state.isSubmitting = false;
+          state.paymentStarted = true;
+          render();
+        });
+      }
+
+      const resetPaymentBtn = document.getElementById("resetPaymentBtn");
+      if (resetPaymentBtn) {
+        resetPaymentBtn.addEventListener("click", () => {
+          state.paymentStarted = false;
+          render();
+        });
+      }
+    }
+
+    function renderStepContent() {
+      const workshop = selectedWorkshop();
+
+      if (state.currentStep === 1) {
+        stepContent.innerHTML = `
+          <div class="section-title"><div class="icon">🔥</div><h3>Kies je workshop</h3></div>
+          <div class="workshop-list">
+            ${workshops.map(workshop => `
+              <button class="select-card ${state.selectedWorkshopId === workshop.id ? 'active' : ''}" data-workshop="${workshop.id}">
+                <div class="workshop-head">
+                  <div>
+                    <div class="badge">${workshop.badge}</div>
+                    <h4 style="font-size:32px; font-weight:800;">${workshop.title}</h4>
+                    <p style="margin-top:10px; color:#e4e4e7; max-width:720px;">${workshop.description}</p>
+                    <div class="chips">
+                      ${workshop.highlights.map(item => `<span class="chip">${item}</span>`).join("")}
+                    </div>
+                  </div>
+                  <div class="price-box">
+                    <div style="font-size:14px; font-weight:600;">Vanaf</div>
+                    <div style="font-size:32px; font-weight:900;">${euro(workshop.price)}</div>
+                  </div>
+                </div>
+              </button>
+            `).join("")}
+          </div>
+        `;
+      }
+
+      if (state.currentStep === 2) {
+        stepContent.innerHTML = `
+          <div class="section-title"><div class="icon">📅</div><h3>Kies datum en aantal tickets</h3></div>
+          <div class="two-col">
+            <div>
+              <label>Beschikbare data</label>
+              <div class="date-list">
+                ${availableDates.map(date => `
+                  <button class="select-card ${state.selectedDate === date ? 'active' : ''}" data-date="${date}">${date}</button>
+                `).join("")}
+              </div>
+            </div>
+            <div>
+              <label>Aantal personen</label>
+              <div class="participants-box">
+                <div class="counter">
+                  <button class="btn btn-secondary" id="decParticipants">-</button>
+                  <div class="counter-value">
+                    <strong>${state.participants}</strong>
+                    <div class="muted">deelnemers</div>
+                  </div>
+                  <button class="btn btn-secondary" id="incParticipants">+</button>
+                </div>
+                <p class="helper" style="margin-top:20px;">Ideaal voor duo’s, vriendengroepen en teamuitjes.</p>
+              </div>
+            </div>
+          </div>
+        `;
+      }
+
+      if (state.currentStep === 3) {
+        stepContent.innerHTML = `
+          <div class="section-title"><div class="icon">👥</div><h3>Jouw gegevens</h3></div>
+          <div class="two-col">
+            <div>
+              <label for="name">Naam</label>
+              <input id="name" value="${state.formData.name}" placeholder="Voor- en achternaam" />
+            </div>
+            <div>
+              <label for="phone">Telefoon</label>
+              <input id="phone" value="${state.formData.phone}" placeholder="06 / +32 ..." />
+            </div>
+            <div style="grid-column:1 / -1;">
+              <label for="email">E-mail</label>
+              <input id="email" type="email" value="${state.formData.email}" placeholder="naam@email.com" />
+            </div>
+            <div style="grid-column:1 / -1;">
+              <label for="notes">Opmerkingen</label>
+              <textarea id="notes" placeholder="Bijvoorbeeld allergieën, cadeau, bedrijfsboeking...">${state.formData.notes}</textarea>
+            </div>
+          </div>
+        `;
+      }
+
+      if (state.currentStep === 4) {
+        stepContent.innerHTML = `
+          <div class="section-title"><div class="icon">✅</div><h3>Controleer je boeking</h3></div>
+          <div class="stack">
+            <div class="card dark">
+              <div class="card-body">
+                <h4 style="font-size:26px; font-weight:800;">${workshop.title}</h4>
+                <div class="info-grid">
+                  <div class="info-item">📅 <span>${state.selectedDate}</span></div>
+                  <div class="info-item">📍 <span>${workshop.location}</span></div>
+                  <div class="info-item">👥 <span>${state.participants} deelnemers</span></div>
+                  <div class="info-item">✉️ <span>${state.formData.email || 'nog niet ingevuld'}</span></div>
+                </div>
+              </div>
+            </div>
+            <div class="card dark">
+              <div class="card-body">
+                <label for="coupon">Kortingscode</label>
+                <div class="coupon-row">
+                  <input id="coupon" value="${state.coupon}" placeholder="Bijv. SMOKE10" />
+                  <button class="btn btn-secondary" id="applyCouponBtn">Toepassen</button>
+                </div>
+                <p class="helper">Testcode in deze demo: SMOKE10</p>
+              </div>
+            </div>
+          </div>
+        `;
+      }
+
+      if (state.currentStep === 5) {
+        if (!state.paymentStarted) {
+          stepContent.innerHTML = `
+            <div class="section-title"><div class="icon">💳</div><h3>Afrekenen met Mollie</h3></div>
+            <div class="card amber">
+              <div class="card-body">
+                <p style="max-width:760px; color:#f4f4f5;">
+                  Klik op de knop hieronder om de Mollie-betaling te starten. In productie word je doorgestuurd
+                  naar de beveiligde checkout van Mollie.
+                </p>
+                <button class="btn btn-primary" id="payBtn" style="margin-top:24px; min-height:56px; padding:0 24px;">
+                  ${state.isSubmitting ? 'Mollie-checkout wordt voorbereid...' : `Betaal ${euro(total())} met Mollie`}
+                </button>
+                <div class="note-box">
+                  Productieflow: app → backend → Mollie payment create → redirect naar checkout → terugkomst op success page.
+                </div>
+              </div>
+            </div>
+          `;
+        } else {
+          stepContent.innerHTML = `
+            <div class="section-title"><div class="icon">💳</div><h3>Afrekenen met Mollie</h3></div>
+            <div class="card green">
+              <div class="card-body">
+                <h4 style="font-size:34px; font-weight:900; color:#86efac;">Checkout gestart</h4>
+                <p style="margin-top:12px; color:#f4f4f5; max-width:760px;">
+                  In de echte versie word je nu doorgestuurd naar Mollie. Na succesvolle betaling kun je
+                  een bedankpagina tonen en automatisch een bevestigingsmail versturen.
+                </p>
+                <div class="checkouts">
+                  <button class="btn btn-secondary">Naar bedankpagina</button>
+                  <button class="btn btn-outline" id="resetPaymentBtn">Opnieuw testen</button>
+                </div>
+              </div>
+            </div>
+          `;
+        }
+      }
+
+      bindCommonEvents();
+    }
+
+    function updateButtons() {
+      prevBtn.disabled = state.currentStep === 1;
+      nextBtn.classList.toggle("hidden", state.currentStep >= 5);
+      nextBtn.disabled = !canContinueFromStep();
+    }
+
+    function render() {
+      renderSteps();
+      renderStepContent();
+      renderSummary();
+      updateButtons();
+    }
+
+    prevBtn.addEventListener("click", () => {
+      if (state.currentStep > 1) {
+        state.currentStep -= 1;
+        render();
+      }
+    });
+
+    nextBtn.addEventListener("click", () => {
+      if (state.currentStep < 5 && canContinueFromStep()) {
+        state.currentStep += 1;
+        render();
+      }
+    });
+
+    render();
+  </script>
+</body>
+</html>
